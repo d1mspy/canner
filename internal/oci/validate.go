@@ -53,7 +53,7 @@ func Validate(spec *specs.Spec) error {
 		}
 	}
 
-	// mounts: непустые и уникальные destination 
+	// mounts: непустые и уникальные destination
 	destSeen := map[string]bool{}
 	for _, m := range spec.Mounts {
 		if m.Destination == "" {

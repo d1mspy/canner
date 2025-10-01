@@ -19,7 +19,6 @@ type Paths struct {
 	CgroupPath string // /sys/fs/cgroup/canner/<id>
 }
 
-
 // Resolve собирает в структуру Paths все пути, необходимые для работы утилиты
 func Resolve(budnlePath string) (Paths, error) {
 	var p Paths

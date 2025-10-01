@@ -12,11 +12,10 @@ import (
 
 var ociLog = log.With(zap.String("package", "oci"))
 
-
 // LoadSpec читает config.json и загружает его содержимое в структуру specs.Spec
 func LoadSpec(cfgPath string) (*specs.Spec, error) {
 	ociLog.Debug("reading config.json...", zap.String("path", cfgPath))
-	
+
 	b, err := os.ReadFile(cfgPath)
 	if err != nil {
 		ociLog.Debug("read failed", zap.Error(err))
