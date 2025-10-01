@@ -21,15 +21,15 @@ type Paths struct {
 
 
 // Resolve собирает в структуру Paths все пути, необходимые для работы утилиты
-func Resolve(bundle string) (Paths, error) {
+func Resolve(budnlePath string) (Paths, error) {
 	var p Paths
 
-	if bundle == "" {
+	if budnlePath == "" {
 		return p, errors.New("bundle path is empty")
 	}
 
 	// абсолютный путь к бандлу
-	abs, _ := filepath.Abs(bundle)
+	abs, _ := filepath.Abs(budnlePath)
 	if real, err := filepath.EvalSymlinks(abs); err != nil {
 		return p, fmt.Errorf("abs bundle: %w", err)
 	} else {
