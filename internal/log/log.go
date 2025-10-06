@@ -123,8 +123,8 @@ func Init(opts Options) error {
 	return nil
 }
 
-// L возвращает глобальный логгер
-// если Init еще не вызвали - вернет dev-логгер по умолчанию
+// L возвращает глобальный логгер.
+// Если Init еще не вызвали - вернет dev-логгер по умолчанию
 func L() *zap.Logger {
 	if global != nil {
 		return global
