@@ -15,11 +15,11 @@ import (
 func WaitForParentGo() error {
 	pLog.Debug("waiting for parent...")
 
-	fdStr := os.Getenv(env.EnvSyncFD)
+	fdStr := os.Getenv(env.SyncFD)
 	n, err := strconv.Atoi(fdStr)
 	if err != nil {
-		pLog.Warn("incorrect envSyncFD value", zap.String("envSyncFD", env.EnvSyncFD), zap.Error(err))
-		return fmt.Errorf("bad %s: %w", env.EnvSyncFD, err)
+		pLog.Warn("incorrect envSyncFD value", zap.String("envSyncFD", env.SyncFD), zap.Error(err))
+		return fmt.Errorf("bad %s: %w", env.SyncFD, err)
 	}
 
 	r := os.NewFile(uintptr(n), "sync")

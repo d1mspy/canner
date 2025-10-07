@@ -43,12 +43,13 @@ func SpawnInitChild(spec *specs.Spec, p paths.Paths) (*exec.Cmd, *os.File, error
 	cmd := exec.Command(os.Args[0], "run", p.Bundle)
 	// env: добавляем в env дочернего процесса роль, syncFD (чтобы понять откуда читать), пути
 	cmd.Env = append(os.Environ(),
-		env.EnvRole+"="+env.RoleChild,
-		env.EnvSyncFD+"="+strconv.Itoa(syncFD),
-		env.EnvBundle+"="+p.Bundle,
-		env.EnvStateDir+"="+p.StateDir,
-		env.EnvLogsDir+"="+p.LogsDir,
-		env.EnvID+"="+p.ID,
+		env.Role+"="+env.RoleChild,
+		env.SyncFD+"="+strconv.Itoa(syncFD),
+		env.Bundle+"="+p.Bundle,
+		env.Config+"="+p.Config,
+		env.StateDir+"="+p.StateDir,
+		env.LogsDir+"="+p.LogsDir,
+		env.ID+"="+p.ID,
 	)
 
 	// pr попадет к дочернему процессу как fd 3
