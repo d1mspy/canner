@@ -5,9 +5,9 @@ import (
 	"strings"
 	"time"
 
-	"gopkg.in/natefinch/lumberjack.v2"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
+	"gopkg.in/natefinch/lumberjack.v2"
 )
 
 const (
@@ -65,7 +65,6 @@ func Init(opts Options) error {
 	}
 	jsonEncCfg := conEncCfg // json
 	jsonEncCfg.EncodeLevel = zapcore.LowercaseLevelEncoder
-
 
 	// stderr
 	var stderrCore zapcore.Core
