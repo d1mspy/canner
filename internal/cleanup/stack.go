@@ -1,5 +1,6 @@
 package cleanup
 
+// CleanupStack используется fs.Prepare для очистки при неудаче
 type CleanupStack struct {
 	fns []func()
 }

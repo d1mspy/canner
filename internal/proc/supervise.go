@@ -69,7 +69,7 @@ func Supervise(ctx context.Context, cmd *exec.Cmd, pgid int, grace time.Duration
 			// остановка
 			case syscall.SIGINT, syscall.SIGTERM:
 				if !termSent {
-					// запук grace shutdown
+					// запуск grace shutdown
 					termSent = true
 					killTimer = time.AfterFunc(grace, func() {
 						_ = syscall.Kill(-pgid, syscall.SIGKILL)

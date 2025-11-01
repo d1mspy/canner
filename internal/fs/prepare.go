@@ -35,14 +35,14 @@ func Prepare(paths paths.Paths, mnts []specs.Mount) error {
 		fsLog.Warn("failed to create overlay", zap.Error(err))
 		return fmt.Errorf("failed to create overlay: %w", err)
 	}
-	cl.Add(func() { cleanup.TryUnmount(merged) })
+	cl.Add(func() { cleanup.TryUmount(merged) })
 
 	err = preparePivot(merged)
 	if err != nil {
 		fsLog.Warn("failed to prepare merged directory for pivot_root", zap.Error(err))
 		return fmt.Errorf("failed to prepare merged directory for pivot_root: %w", err)
 	}
-	cl.Add(func() { cleanup.TryUnmount(merged) })
+	cl.Add(func() { cleanup.TryUmount(merged) })
 
 	err = prepareMountpoints(merged, mnts)
 	if err != nil {
