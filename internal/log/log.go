@@ -86,6 +86,9 @@ func Init(opts Options) error {
 
 	// file core (если задан путь)
 	if opts.FilePath != "" {
+		if f, err := os.OpenFile(opts.FilePath, os.O_CREATE|os.O_APPEND, 0o640); err == nil {
+            _ = f.Close()
+        }
 		lj := &lumberjack.Logger{
 			Filename:   opts.FilePath,
 			MaxSize:    10, // Mb
