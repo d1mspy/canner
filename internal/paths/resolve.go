@@ -9,8 +9,11 @@ import (
 	"path/filepath"
 )
 
-var statePrefix = "/run/canner"
-var cgroupPrefix = "/sys/fs/cgroup/canner"
+const (
+	statePrefix  = "/run/canner"
+	cgroupPrefix = "/sys/fs/cgroup/canner"
+	logsDirName  = "logs"
+)
 
 type Paths struct {
 	ID         string // id бандла
@@ -79,9 +82,9 @@ func Resolve(budnlePath string) (Paths, error) {
 func ResolveByID(id string) Paths {
 	stateDir := filepath.Join(statePrefix, id)
 	return Paths{
-		ID: id,
-		StateDir: stateDir,
-		LogsDir: filepath.Join(stateDir, "logs"),
+		ID:         id,
+		StateDir:   stateDir,
+		LogsDir:    filepath.Join(stateDir, logsDirName),
 		CgroupPath: filepath.Join(cgroupPrefix, id),
 	}
 }

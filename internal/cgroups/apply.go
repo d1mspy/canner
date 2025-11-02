@@ -16,7 +16,7 @@ import (
 
 var cgLog = log.With(zap.String("package", "cgroups"))
 
-var ErrLimitFileMissing = errors.New("limit file missing")
+var errLimitFileMissing = errors.New("limit file missing")
 
 const (
 	cgPrefix        = "/sys/fs/cgroup"
@@ -124,7 +124,7 @@ func Apply(cgPath string, resources *specs.LinuxResources) error {
 	if need[ctrIO] {
 		err = writeIOLimits(cgPath, resources.BlockIO)
 		if err != nil {
-			if errors.Is(err, ErrLimitFileMissing) {
+			if errors.Is(err, errLimitFileMissing) {
 				cgLog.Warn("io limits partially or fully skipped", zap.Error(err))
 			} else {
 				cgLog.Warn("failed to write IO limits", zap.Error(err))
@@ -386,10 +386,10 @@ func writeIOLimits(cgPath string, blkio *specs.LinuxBlockIO) error {
 	}
 
 	if len(skipped) > 0 && !wroteSomething {
-		return fmt.Errorf("%w: %s", ErrLimitFileMissing, strings.Join(skipped, ", "))
+		return fmt.Errorf("%w: %s", errLimitFileMissing, strings.Join(skipped, ", "))
 	}
 	if len(skipped) > 0 {
-		return fmt.Errorf("%w: partially skipped %s", ErrLimitFileMissing, strings.Join(skipped, ", "))
+		return fmt.Errorf("%w: partially skipped %s", errLimitFileMissing, strings.Join(skipped, ", "))
 	}
 	return nil
 }

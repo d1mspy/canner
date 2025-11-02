@@ -20,19 +20,19 @@ func NewContainer(paths paths.Paths, spec *specs.Spec) *Container {
 	return &Container{
 		Paths: paths,
 		Spec:  spec,
-		State: RuntimeState{Status: StatusCreated},
+		State: RuntimeState{Status: statusCreated},
 	}
 }
 
 func (c *Container) MarkRunning(pid int) error {
-	c.State.Status = StatusRunning
+	c.State.Status = statusRunning
 	c.State.Pid = pid
 	c.State.StartedAt = time.Now()
 	return c.SaveState()
 }
 
 func (c *Container) MarkExited(code int) error {
-	c.State.Status = StatusExited
+	c.State.Status = statusExited
 	c.State.ExitCode = &code
 	t := time.Now()
 	c.State.FinishedAt = &t

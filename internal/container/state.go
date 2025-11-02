@@ -9,9 +9,9 @@ import (
 )
 
 const (
-	StatusCreated = "created"
-	StatusRunning = "running"
-	StatusExited  = "exited"
+	statusCreated = "created"
+	statusRunning = "running"
+	statusExited  = "exited"
 
 	stateFileName = "state.json"
 )
