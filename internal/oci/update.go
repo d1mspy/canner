@@ -9,6 +9,7 @@ import (
 	"go.uber.org/zap"
 )
 
+// UpdateProcessArgs меняет Process.Args в конфиге по пути cfgPath
 func UpdateProcessArgs(cfgPath string, newArgs []string) error {
 	data, err := os.ReadFile(cfgPath)
 	if err != nil {

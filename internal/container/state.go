@@ -52,6 +52,7 @@ func (c *Container) SaveState() error {
 	return nil
 }
 
+// LoadState читает состояние из <stateDir>/state.json
 func LoadState(stateDir string) (RuntimeState, error) {
 	var s RuntimeState
 
