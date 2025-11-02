@@ -3,7 +3,6 @@ package log
 import (
 	"os"
 	"strings"
-	"time"
 
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
@@ -55,13 +54,11 @@ func Init(opts Options) error {
 		TimeKey:       "ts",
 		LevelKey:      "level",
 		MessageKey:    "msg",
-		CallerKey:     "caller",
+		CallerKey:     "",
 		StacktraceKey: "stack",
-		EncodeTime: func(t time.Time, enc zapcore.PrimitiveArrayEncoder) {
-			enc.AppendString(t.Format(time.RFC3339Nano))
-		},
-		EncodeLevel:  zapcore.LowercaseColorLevelEncoder,
-		EncodeCaller: zapcore.ShortCallerEncoder,
+		EncodeTime:    zapcore.TimeEncoderOfLayout("15:04:05"),
+		EncodeLevel:   zapcore.LowercaseColorLevelEncoder,
+		EncodeCaller:  zapcore.ShortCallerEncoder,
 	}
 	jsonEncCfg := conEncCfg // json
 	jsonEncCfg.EncodeLevel = zapcore.LowercaseLevelEncoder
@@ -87,8 +84,8 @@ func Init(opts Options) error {
 	// file core (если задан путь)
 	if opts.FilePath != "" {
 		if f, err := os.OpenFile(opts.FilePath, os.O_CREATE|os.O_APPEND, 0o640); err == nil {
-            _ = f.Close()
-        }
+			_ = f.Close()
+		}
 		lj := &lumberjack.Logger{
 			Filename:   opts.FilePath,
 			MaxSize:    10, // Mb

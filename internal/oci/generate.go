@@ -12,7 +12,7 @@ import (
 
 // GenerateSpec возвращает дефолтный specs.Spec
 func GenerateSpec(args []string) *specs.Spec {
-	ociLog.Debug("generating specs.Spec...")
+	ociLog().Debug("generating specs.Spec...")
 
 	if len(args) == 0 {
 		args = []string{"/bin/sh"}
@@ -76,13 +76,13 @@ func GenerateSpec(args []string) *specs.Spec {
 
 // SaveSpec создает файл cfgPath и записывает в него spec
 func SaveSpec(cfgPath string, spec *specs.Spec) error {
-	ociLog.Debug("saving spec...")
+	ociLog().Debug("saving spec...")
 
 	_ = os.MkdirAll(filepath.Dir(cfgPath), 0o755)
 
 	f, err := os.Create(cfgPath)
 	if err != nil {
-		ociLog.Warn("failed to create config file", zap.String("path", cfgPath), zap.Error(err))
+		ociLog().Warn("failed to create config file", zap.String("path", cfgPath), zap.Error(err))
 		return fmt.Errorf("failed to create %s: %w", cfgPath, err)
 	}
 	defer f.Close()
@@ -90,10 +90,10 @@ func SaveSpec(cfgPath string, spec *specs.Spec) error {
 	enc := json.NewEncoder(f)
 	enc.SetIndent("", " ")
 	if err := enc.Encode(spec); err != nil {
-		ociLog.Warn("failed to write spec", zap.String("path", cfgPath), zap.Error(err))
+		ociLog().Warn("failed to write spec", zap.String("path", cfgPath), zap.Error(err))
 		return fmt.Errorf("failed to write spec into %s: %w", cfgPath, err)
 	}
 
-	ociLog.Debug("spec saved successfully")
+	ociLog().Debug("spec saved successfully")
 	return nil
 }

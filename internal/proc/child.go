@@ -15,12 +15,12 @@ import (
 
 // WaitForParentGo блокирует процесс, пока родитель не отправит байт в sync fd
 func WaitForParentGo() error {
-	pLog.Debug("waiting for parent...")
+	pLog().Debug("waiting for parent...")
 
 	fdStr := os.Getenv(env.SyncFD)
 	n, err := strconv.Atoi(fdStr)
 	if err != nil {
-		pLog.Warn("incorrect envSyncFD value", zap.String("envSyncFD", env.SyncFD), zap.Error(err))
+		pLog().Warn("incorrect envSyncFD value", zap.String("envSyncFD", env.SyncFD), zap.Error(err))
 		return fmt.Errorf("bad %s: %w", env.SyncFD, err)
 	}
 
@@ -29,7 +29,7 @@ func WaitForParentGo() error {
 
 	buf := []byte{0}
 	if _, err := io.ReadFull(r, buf); err != nil {
-		pLog.Warn("failed to read sync fd", zap.Error(err))
+		pLog().Warn("failed to read sync fd", zap.Error(err))
 		return fmt.Errorf("sync read file: %w", err)
 	}
 	return nil
@@ -38,21 +38,21 @@ func WaitForParentGo() error {
 // ConfigureInitChild создает новый mount namespace в дочернем процессе
 // и делает приватную пропагацию (mount --make-private)
 func ConfigureInitChild() error {
-	pLog.Debug("configuring init-child...")
+	pLog().Debug("configuring init-child...")
 
 	err := unix.Unshare(unix.CLONE_NEWNS)
 	if err != nil {
-		pLog.Warn("failed to create new mount namespace", zap.Error(err))
+		pLog().Warn("failed to create new mount namespace", zap.Error(err))
 		return fmt.Errorf("failed to create new mount namespace: %w", err)
 	}
 
 	err = unix.Mount("", "/", "", unix.MS_REC|unix.MS_PRIVATE, "")
 	if err != nil {
-		pLog.Warn("failed to create private mount propagation", zap.Error(err))
+		pLog().Warn("failed to create private mount propagation", zap.Error(err))
 		return fmt.Errorf("failed to create private mount propagation: %w", err)
 	}
 
-	pLog.Debug("init-child configure completed")
+	pLog().Debug("init-child configure completed")
 	return nil
 }
 
@@ -64,14 +64,14 @@ func ConfigureInitChild() error {
 // hostname,
 // rlimits
 func ApplyPreExecSettings(spec *specs.Spec) error {
-	pLog.Debug("applying pre-exec settings...")
+	pLog().Debug("applying pre-exec settings...")
 
 	p := spec.Process
 
 	// no_new_privs
 	if p.NoNewPrivileges {
 		if err := unix.Prctl(unix.PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0); err != nil {
-			pLog.Warn("failed to set no new priveleges", zap.Error(err))
+			pLog().Warn("failed to set no new priveleges", zap.Error(err))
 			return fmt.Errorf("failed to set no new privs: %w", err)
 		}
 	}
@@ -79,7 +79,7 @@ func ApplyPreExecSettings(spec *specs.Spec) error {
 	// bounding set
 	if p.Capabilities != nil && len(p.Capabilities.Bounding) > 0 {
 		if err := dropBoundings(p.Capabilities.Bounding); err != nil {
-			pLog.Warn("failed to drop bounding set", zap.Error(err))
+			pLog().Warn("failed to drop bounding set", zap.Error(err))
 			return fmt.Errorf("failedto drop bounding set: %w", err)
 		}
 	}
@@ -87,7 +87,7 @@ func ApplyPreExecSettings(spec *specs.Spec) error {
 	// Permitted/Inheritable/Effective
 	if p.Capabilities != nil {
 		if err := applyCapSets(p.Capabilities); err != nil {
-			pLog.Warn("failed to apply capabilities", zap.Error(err))
+			pLog().Warn("failed to apply capabilities", zap.Error(err))
 			return fmt.Errorf("failed to apply capabilities: %w", err)
 		}
 	}
@@ -95,7 +95,7 @@ func ApplyPreExecSettings(spec *specs.Spec) error {
 	// ambient raise
 	if p.Capabilities != nil && len(p.Capabilities.Ambient) > 0 {
 		if err := raiseAmbient(p.Capabilities); err != nil {
-			pLog.Warn("failed to raise ambient", zap.Error(err))
+			pLog().Warn("failed to raise ambient", zap.Error(err))
 			return fmt.Errorf("failed to raise ambient: %w", err)
 		}
 	}
@@ -103,7 +103,7 @@ func ApplyPreExecSettings(spec *specs.Spec) error {
 	// hostname
 	if hn := strings.TrimSpace(spec.Hostname); hn != "" {
 		if err := unix.Sethostname([]byte(hn)); err != nil {
-			pLog.Warn("failed to set hostname", zap.Error(err))
+			pLog().Warn("failed to set hostname", zap.Error(err))
 			return fmt.Errorf("failed to set hostname: %w", err)
 		}
 	}
@@ -111,12 +111,12 @@ func ApplyPreExecSettings(spec *specs.Spec) error {
 	// rlimits
 	if len(p.Rlimits) > 0 {
 		if err := applyRlimits(p.Rlimits); err != nil {
-			pLog.Warn("failed to apply rlimits", zap.Error(err))
+			pLog().Warn("failed to apply rlimits", zap.Error(err))
 			return fmt.Errorf("failed to apply rlimits: %w", err)
 		}
 	}
 
-	pLog.Debug("pre-exec settings applied")
+	pLog().Debug("pre-exec settings applied")
 	return nil
 }
 

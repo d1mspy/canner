@@ -15,10 +15,12 @@ import (
 	"golang.org/x/sys/unix"
 )
 
+func pLog() *zap.Logger {
+	return log.With(zap.String("package", "proc"))
+}
+
 // первый свободный fd у дочернего процесса
 const syncFD = 3
-
-var pLog = log.With(zap.String("package", "proc"))
 
 // SpawnInitChild формирует и запускает дочерний процесс в новых namespaces (кроме mount),
 // настраивает окружение и синхронизацию parent->child через pipe.
@@ -27,12 +29,12 @@ var pLog = log.With(zap.String("package", "proc"))
 // записывающий конец pipe и закрыть его - дочерний процесс начнет выполняться.
 // При ошибке старта pipe закрывается
 func SpawnInitChild(spec *specs.Spec, p paths.Paths) (*exec.Cmd, *os.File, error) {
-	pLog.Debug("spawning init-child...")
+	pLog().Debug("spawning init-child...")
 
 	// pr, pw - связанная пара файловых дескрипторов, запись в pw, чтение из pr
 	pr, pw, err := os.Pipe()
 	if err != nil {
-		pLog.Warn("failed to create pipe", zap.Error(err))
+		pLog().Warn("failed to create pipe", zap.Error(err))
 		return nil, nil, fmt.Errorf("pipe: %w", err)
 	}
 
@@ -68,14 +70,14 @@ func SpawnInitChild(spec *specs.Spec, p paths.Paths) (*exec.Cmd, *os.File, error
 	if err := cmd.Start(); err != nil {
 		pr.Close()
 		pw.Close()
-		pLog.Warn("failed to start init-child", zap.Error(err))
+		pLog().Warn("failed to start init-child", zap.Error(err))
 		return nil, nil, fmt.Errorf("start init-child: %w", err)
 	}
 
 	// закрываем возможность читать fd у родителя
 	pr.Close()
 
-	pLog.Debug("init-child spawned")
+	pLog().Debug("init-child spawned")
 	return cmd, pw, nil
 }
 

@@ -10,15 +10,17 @@ import (
 	"go.uber.org/zap"
 )
 
-var ociLog = log.With(zap.String("package", "oci"))
+func ociLog() *zap.Logger {
+	return log.With(zap.String("package", "oci"))
+}
 
 // LoadSpec читает config.json и загружает его содержимое в структуру specs.Spec
 func LoadSpec(cfgPath string) (*specs.Spec, error) {
-	ociLog.Debug("reading config.json...", zap.String("path", cfgPath))
+	ociLog().Debug("reading config.json...", zap.String("path", cfgPath))
 
 	b, err := os.ReadFile(cfgPath)
 	if err != nil {
-		ociLog.Debug("read failed", zap.Error(err))
+		ociLog().Debug("read failed", zap.Error(err))
 		return nil, err
 	}
 
@@ -27,11 +29,11 @@ func LoadSpec(cfgPath string) (*specs.Spec, error) {
 
 	var spec specs.Spec
 	if err = dec.Decode(&spec); err != nil {
-		ociLog.Debug("json decode failed", zap.Error(err))
+		ociLog().Debug("json decode failed", zap.Error(err))
 		return nil, err
 	}
 
-	ociLog.Debug("config loaded",
+	ociLog().Debug("config loaded",
 		zap.Int("mount count", len(spec.Mounts)),
 		zap.Int("args count", len(spec.Process.Args)),
 	)

@@ -15,14 +15,16 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-var fsLog = log.With(zap.String("package", "fs"))
+func fsLog() *zap.Logger {
+	return log.With(zap.String("package", "fs"))
+}
 
 // Prepare подготавливает файловую систему контейнера:
 // монтирует overlay (lowerdir=paths.Rootfs) в <paths.StateDir>/overlay/merged,
 // делает merged отдельным mountpoint, создаёт merged/.old_root,
 // и создаёт точки для будущих маунтов из mnts (директории/файлы).
 func Prepare(paths paths.Paths, mnts []specs.Mount) error {
-	fsLog.Debug("filesystem preparation starting...")
+	fsLog().Debug("filesystem preparation starting...")
 
 	var err error
 	var cl cleanup.CleanupStack
@@ -32,26 +34,26 @@ func Prepare(paths paths.Paths, mnts []specs.Mount) error {
 
 	merged, err := createOverlay(paths)
 	if err != nil {
-		fsLog.Warn("failed to create overlay", zap.Error(err))
+		fsLog().Warn("failed to create overlay", zap.Error(err))
 		return fmt.Errorf("failed to create overlay: %w", err)
 	}
 	cl.Add(func() { cleanup.TryUmount(merged) })
 
 	err = preparePivot(merged)
 	if err != nil {
-		fsLog.Warn("failed to prepare merged directory for pivot_root", zap.Error(err))
+		fsLog().Warn("failed to prepare merged directory for pivot_root", zap.Error(err))
 		return fmt.Errorf("failed to prepare merged directory for pivot_root: %w", err)
 	}
 	cl.Add(func() { cleanup.TryUmount(merged) })
 
 	err = prepareMountpoints(merged, mnts)
 	if err != nil {
-		fsLog.Warn("failed to prepare mountpoints", zap.Error(err))
+		fsLog().Warn("failed to prepare mountpoints", zap.Error(err))
 		return fmt.Errorf("failed to prepare mountpoints: %w", err)
 	}
 
 	cl.Reset()
-	fsLog.Debug("filesystem preparation done")
+	fsLog().Debug("filesystem preparation done")
 	return nil
 }
 

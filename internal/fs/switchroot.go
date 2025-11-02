@@ -34,11 +34,11 @@ const (
 // SwitchRoot выполняет переключение корня (pivot_root) в дочернем процессе,
 // монтирует все точки из mounts в корректном порядке и удаляет старый корень
 func SwitchRoot(mounts []specs.Mount) error {
-	fsLog.Debug("switching root...")
+	fsLog().Debug("switching root...")
 
 	stateDir := os.Getenv(env.StateDir)
 	if stateDir == "" {
-		fsLog.Warn("statedir env is required")
+		fsLog().Warn("statedir env is required")
 		return fmt.Errorf("statedir env is required")
 	}
 
@@ -47,7 +47,7 @@ func SwitchRoot(mounts []specs.Mount) error {
 
 	err := unix.PivotRoot(newRoot, oldRoot)
 	if err != nil {
-		fsLog.Warn("failed to pivot_root",
+		fsLog().Warn("failed to pivot_root",
 			zap.String("new_root", newRoot),
 			zap.String("old_root", oldRoot),
 			zap.Error(err),
@@ -58,7 +58,7 @@ func SwitchRoot(mounts []specs.Mount) error {
 	// фиксируемся на новом корне
 	err = os.Chdir("/")
 	if err != nil {
-		fsLog.Warn("failed to chdir /", zap.Error(err))
+		fsLog().Warn("failed to chdir /", zap.Error(err))
 		return fmt.Errorf("failed to chdir /: %w", err)
 	}
 
@@ -70,7 +70,7 @@ func SwitchRoot(mounts []specs.Mount) error {
 	// монтирование
 	for _, m := range mounts {
 		if err := mountOne(m); err != nil {
-			fsLog.Warn("failed to mount", zap.Error(err))
+			fsLog().Warn("failed to mount", zap.Error(err))
 			return fmt.Errorf("mount fail: %w", err)
 		}
 	}
@@ -78,16 +78,16 @@ func SwitchRoot(mounts []specs.Mount) error {
 	// удаление старого корня
 	err = unix.Unmount(relOldRoot, unix.MNT_DETACH)
 	if err != nil {
-		fsLog.Warn("failed to umount old root", zap.String("old root", relOldRoot), zap.Error(err))
+		fsLog().Warn("failed to umount old root", zap.String("old root", relOldRoot), zap.Error(err))
 		return fmt.Errorf("failed to umount %s: %w", relOldRoot, err)
 	}
 	err = os.Remove(relOldRoot)
 	if err != nil {
-		fsLog.Warn("failed to rm old root", zap.String("old root", relOldRoot), zap.Error(err))
+		fsLog().Warn("failed to rm old root", zap.String("old root", relOldRoot), zap.Error(err))
 		return fmt.Errorf("failed to rm %s: %w", relOldRoot, err)
 	}
 
-	fsLog.Debug("root switched")
+	fsLog().Debug("root switched")
 	return nil
 }
 

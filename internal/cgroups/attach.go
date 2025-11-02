@@ -11,17 +11,17 @@ import (
 
 // Attach добавляет процесс pid в <cgPath>/cgroup.procs
 func Attach(cgPath string, pid int) error {
-	cgLog.Debug("attaching init-child to cgroup...")
+	cgLog().Debug("attaching init-child to cgroup...")
 
 	f := filepath.Join(cgPath, "cgroup.procs")
 	err := appendLine(f, strconv.Itoa(pid))
 	if err != nil {
-		cgLog.Warn("failed to add process to cgroup",
+		cgLog().Warn("failed to add process to cgroup",
 			zap.String("cgroup", cgPath), zap.Int("pid", pid), zap.Error(err))
 		return fmt.Errorf("failed to add process %d to cgroup %s: %w", pid, cgPath, err)
 	}
 
-	cgLog.Debug("init-child attached to cgroup")
+	cgLog().Debug("init-child attached to cgroup")
 	return nil
 }
 

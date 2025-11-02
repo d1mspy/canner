@@ -16,22 +16,24 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-var cLog = log.With(zap.String("package", "cleanup"))
+func cLog() *zap.Logger {
+	return log.With(zap.String("package", "cleanup"))
+}
 
 // Cleanup выполняет два этапа очистки:
 // 1. Очищает файловую систему - снимает маунты с merged, удаляет overlayDir
 // 2. Удаляет контрольную группу - завершает все процессы в ней и удаляет каталог
 func Cleanup(stateDir, cgPath string, wait time.Duration) error {
-	cLog.Debug("cleanup starting...")
+	cLog().Debug("cleanup starting...")
 	var errs []error
 
 	if err := cleanupFS(stateDir); err != nil {
-		cLog.Warn("fs cleanup error", zap.Error(err))
+		cLog().Warn("fs cleanup error", zap.Error(err))
 		errs = append(errs, fmt.Errorf("fs cleanup: %w", err))
 	}
 
 	if err := cleanupCgroups(cgPath, wait); err != nil {
-		cLog.Warn("cgroups cleanup error", zap.Error(err))
+		cLog().Warn("cgroups cleanup error", zap.Error(err))
 		errs = append(errs, fmt.Errorf("cgroups cleanup: %w", err))
 	}
 
@@ -39,11 +41,11 @@ func Cleanup(stateDir, cgPath string, wait time.Duration) error {
 		return errors.Join(errs...)
 	}
 
-	cLog.Debug("cleanup finished successfully")
+	cLog().Debug("cleanup finished successfully")
 	return nil
 }
 
-// cleanupFS дважды делает umount директории merged и удаляет 
+// cleanupFS дважды делает umount директории merged и удаляет
 // overlay директорию. Возвращает объединенную ошибку
 func cleanupFS(stateDir string) error {
 	overlayDir := filepath.Join(stateDir, "overlay")
@@ -131,16 +133,16 @@ func waitEmpty(cgPath string, wait time.Duration) error {
 		select {
 		case <-deadline.C:
 			if lastErr != nil {
-                return fmt.Errorf("cgroup not empty after %s: last check failed: %w", wait, lastErr)
-            }
-            return fmt.Errorf("cgroup not empty after %s", wait)
+				return fmt.Errorf("cgroup not empty after %s: last check failed: %w", wait, lastErr)
+			}
+			return fmt.Errorf("cgroup not empty after %s", wait)
 		case <-tick.C:
 			continue
 		}
 	}
 }
 
-// isCgroupEmpty проверяет, остались ли процессы в контрольной группе: 
+// isCgroupEmpty проверяет, остались ли процессы в контрольной группе:
 // сначала пытается прочесть cgroup.events, если не выходит, проверяет cgroup.procs
 func isCgroupEmpty(cgPath string) (bool, error) {
 	var eventsErr error

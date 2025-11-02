@@ -14,7 +14,9 @@ import (
 	"go.uber.org/zap"
 )
 
-var cgLog = log.With(zap.String("package", "cgroups"))
+func cgLog() *zap.Logger {
+	return log.With(zap.String("package", "cgroups"))
+}
 
 var errLimitFileMissing = errors.New("limit file missing")
 
@@ -47,46 +49,46 @@ const (
 // включает необходимые контроллеры (cgroup.subtree_control)
 // во всех родительских cgroup, выставляет лимиты из resources
 func Apply(cgPath string, resources *specs.LinuxResources) error {
-	cgLog.Debug("creating cgroup...")
+	cgLog().Debug("creating cgroup...")
 
 	if !strings.HasPrefix(cgPath, cgPrefix+string(os.PathSeparator)) && cgPath != cgPrefix {
-		cgLog.Warn("invalid cgroups path", zap.String("path", cgPath))
+		cgLog().Warn("invalid cgroups path", zap.String("path", cgPath))
 		return fmt.Errorf("invalid cgroups path: %s", cgPath)
 	}
 
 	// проверка что в системе cgroups v2
 	if _, err := os.Stat(cgV2Controllers); err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			cgLog.Warn(fmt.Sprintf("cgroups v2 required: %s not found", cgV2Controllers))
+			cgLog().Warn(fmt.Sprintf("cgroups v2 required: %s not found", cgV2Controllers))
 			return fmt.Errorf("cgroups v2 required: %s not found", cgV2Controllers)
 		}
-		cgLog.Warn("failed to get stat", zap.String("path", cgV2Controllers))
+		cgLog().Warn("failed to get stat", zap.String("path", cgV2Controllers))
 		return fmt.Errorf("failed to get %s stat: %w", cgV2Controllers, err)
 	}
 
 	// создание cgroup
 	err := os.MkdirAll(cgPath, dirPerm)
 	if err != nil {
-		cgLog.Warn("failed to create cgroup", zap.String("path", cgPath), zap.Error(err))
+		cgLog().Warn("failed to create cgroup", zap.String("path", cgPath), zap.Error(err))
 		return fmt.Errorf("failed to create cgroup %s: %w", cgPath, err)
 	}
 
 	need := neededControllers(resources)
 	if len(need) == 0 {
-		cgLog.Debug("cgroup created, no limits detected", zap.String("path", cgPath))
+		cgLog().Debug("cgroup created, no limits detected", zap.String("path", cgPath))
 		return nil
 	}
 
 	err = enableControllersAlongPath(cgPath, need)
 	if err != nil {
-		cgLog.Warn("failed to enable controllers", zap.String("cgroup", cgPath), zap.Error(err))
+		cgLog().Warn("failed to enable controllers", zap.String("cgroup", cgPath), zap.Error(err))
 		return fmt.Errorf("failed to enable controllers %s: %w", cgPath, err)
 	}
 
 	if need[ctrMemory] {
 		err = writeMemoryLimits(cgPath, resources.Memory)
 		if err != nil {
-			cgLog.Warn("failed to write memory limits", zap.Error(err))
+			cgLog().Warn("failed to write memory limits", zap.Error(err))
 			return fmt.Errorf("failed to write memory limits: %w", err)
 		}
 	}
@@ -94,7 +96,7 @@ func Apply(cgPath string, resources *specs.LinuxResources) error {
 	if need[ctrCPU] {
 		err = writeCPULimits(cgPath, resources.CPU)
 		if err != nil {
-			cgLog.Warn("failed to write CPU limits", zap.Error(err))
+			cgLog().Warn("failed to write CPU limits", zap.Error(err))
 			return fmt.Errorf("failed to write CPU limits: %w", err)
 		}
 	}
@@ -103,12 +105,12 @@ func Apply(cgPath string, resources *specs.LinuxResources) error {
 		parent := filepath.Dir(cgPath)
 		err = ensureParentCpusetSeed(parent)
 		if err != nil {
-			cgLog.Warn("failed to check or enable parent's cpuset limits", zap.String("path", parent), zap.Error(err))
+			cgLog().Warn("failed to check or enable parent's cpuset limits", zap.String("path", parent), zap.Error(err))
 			return fmt.Errorf("failed to check or enable parent's cpuset limits %s: %w", parent, err)
 		}
 		err = writeCpusetLimits(cgPath, resources.CPU)
 		if err != nil {
-			cgLog.Warn("failed to write cpuset limits", zap.Error(err))
+			cgLog().Warn("failed to write cpuset limits", zap.Error(err))
 			return fmt.Errorf("failed to write cpuset limits: %w", err)
 		}
 	}
@@ -116,7 +118,7 @@ func Apply(cgPath string, resources *specs.LinuxResources) error {
 	if need[ctrPids] {
 		err = writePidsLimits(cgPath, resources.Pids)
 		if err != nil {
-			cgLog.Warn("failed to write pids limits", zap.Error(err))
+			cgLog().Warn("failed to write pids limits", zap.Error(err))
 			return fmt.Errorf("failed to write pids limits: %w", err)
 		}
 	}
@@ -125,15 +127,15 @@ func Apply(cgPath string, resources *specs.LinuxResources) error {
 		err = writeIOLimits(cgPath, resources.BlockIO)
 		if err != nil {
 			if errors.Is(err, errLimitFileMissing) {
-				cgLog.Warn("io limits partially or fully skipped", zap.Error(err))
+				cgLog().Warn("io limits partially or fully skipped", zap.Error(err))
 			} else {
-				cgLog.Warn("failed to write IO limits", zap.Error(err))
+				cgLog().Warn("failed to write IO limits", zap.Error(err))
 				return fmt.Errorf("failed to write IO limits: %w", err)
 			}
 		}
 	}
 
-	cgLog.Debug("cgroup created")
+	cgLog().Debug("cgroup created")
 	return nil
 }
 
