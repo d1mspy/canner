@@ -159,6 +159,8 @@ func isCgroupEmpty(cgPath string) (bool, error) {
 			return true, nil
 		}
 		return false, eventsErr
+	} else if errors.Is(err, os.ErrNotExist) {
+		return true, nil
 	} else {
 		return false, errors.Join(eventsErr, fmt.Errorf("read cgroup.procs: %w", err))
 	}

@@ -12,6 +12,8 @@ const (
 	StatusCreated = "created"
 	StatusRunning = "running"
 	StatusExited  = "exited"
+
+	stateFileName = "state.json"
 )
 
 type RuntimeState struct {
@@ -24,7 +26,7 @@ type RuntimeState struct {
 
 // SaveState записывает RuntimeState контейнера в <StateDir>/state.json
 func (c *Container) SaveState() error {
-	dst := filepath.Join(c.Paths.StateDir, "state.json")
+	dst := filepath.Join(c.Paths.StateDir, stateFileName)
 
 	f, err := os.CreateTemp(c.Paths.StateDir, "state.tmp.*.json")
 	if err != nil {
@@ -48,4 +50,22 @@ func (c *Container) SaveState() error {
 		return fmt.Errorf("failed to create state file: %w", err)
 	}
 	return nil
+}
+
+func LoadState(stateDir string) (RuntimeState, error) {
+	var s RuntimeState
+
+	path := filepath.Join(stateDir, stateFileName)
+
+	f, err := os.Open(path)
+	if err != nil {
+		return s, fmt.Errorf("open state: %w", err)
+	}
+	defer f.Close()
+
+	if err := json.NewDecoder(f).Decode(&s); err != nil {
+		return s, fmt.Errorf("decode state: %w", err)
+	}
+
+	return s, nil
 }

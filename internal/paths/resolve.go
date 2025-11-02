@@ -9,6 +9,9 @@ import (
 	"path/filepath"
 )
 
+var statePrefix = "/run/canner"
+var cgroupPrefix = "/sys/fs/cgroup/canner"
+
 type Paths struct {
 	ID         string // id бандла
 	Bundle     string // абсолютный путь к бандлу
@@ -27,8 +30,15 @@ func Resolve(budnlePath string) (Paths, error) {
 		return p, errors.New("bundle path is empty")
 	}
 
+	if os.Geteuid() != 0 {
+		return p, errors.New("canner must be run as root (try: sudo canner ...)")
+	}
+
 	// абсолютный путь к бандлу
-	abs, _ := filepath.Abs(budnlePath)
+	abs, err := filepath.Abs(budnlePath)
+	if err != nil {
+		return p, fmt.Errorf("abs path: %w", err)
+	}
 	if real, err := filepath.EvalSymlinks(abs); err != nil {
 		return p, fmt.Errorf("abs bundle: %w", err)
 	} else {
@@ -50,19 +60,9 @@ func Resolve(budnlePath string) (Paths, error) {
 	fullID := generateID(abs)
 	p.ID = fullID[:12]
 
-	// Выбор StateDir (root -> /run/canner/<id>, не root -> /home/.local/share/canner/<id>)
-	if os.Geteuid() == 0 {
-		p.StateDir = filepath.Join("/run", "canner", p.ID)
-	} else {
-		home, err := os.UserHomeDir()
-		if err != nil {
-			return p, fmt.Errorf("home dir: %w", err)
-		}
-		p.StateDir = filepath.Join(home, ".local", "share", "canner", p.ID)
-	}
-
+	p.StateDir = filepath.Join(statePrefix, p.ID)
 	p.LogsDir = filepath.Join(p.StateDir, "logs")
-	p.CgroupPath = filepath.Join("/sys/fs/cgroup", "canner", p.ID)
+	p.CgroupPath = filepath.Join(cgroupPrefix, p.ID)
 
 	// создание стейт и лог директорий с правами 0700
 	if err := os.MkdirAll(p.StateDir, 0o700); err != nil {
@@ -73,6 +73,17 @@ func Resolve(budnlePath string) (Paths, error) {
 	}
 
 	return p, nil
+}
+
+// ResolveByID возвращает минимальный Paths, собранный по ID контейнера
+func ResolveByID(id string) Paths {
+	stateDir := filepath.Join(statePrefix, id)
+	return Paths{
+		ID: id,
+		StateDir: stateDir,
+		LogsDir: filepath.Join(stateDir, "logs"),
+		CgroupPath: filepath.Join(cgroupPrefix, id),
+	}
 }
 
 func generateID(path string) string {
