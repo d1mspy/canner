@@ -43,9 +43,6 @@ func Resolve(budnlePath string) (Paths, error) {
 	if st, err := os.Stat(abs); err != nil || !st.IsDir() {
 		return p, fmt.Errorf("bundle not found or not a directory: %s", abs)
 	}
-	if st, err := os.Stat(p.Config); err != nil || st.IsDir() {
-		return p, fmt.Errorf("config.json not found: %s", p.Config)
-	}
 	if st, err := os.Stat(p.Rootfs); err != nil || !st.IsDir() {
 		return p, fmt.Errorf("rootfs dir not found: %s", p.Rootfs)
 	}
