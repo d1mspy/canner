@@ -115,7 +115,6 @@ func Init(opts Options) error {
 		zap.String("role", opts.Role),
 		zap.String("cid", opts.Container),
 		zap.Int("pid", opts.PID),
-		zap.String("bundle", opts.BundlePath),
 	)
 
 	global = logger

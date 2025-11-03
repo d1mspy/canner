@@ -13,7 +13,7 @@ import (
 func UpdateProcessArgs(cfgPath string, newArgs []string) error {
 	data, err := os.ReadFile(cfgPath)
 	if err != nil {
-		ociLog().Warn("faield to read config", zap.String("path", cfgPath), zap.Error(err))
+		ociLog().Info("failed to read config", zap.String("path", cfgPath), zap.Error(err))
 		return fmt.Errorf("failed to read %s: %w", cfgPath, err)
 	}
 
