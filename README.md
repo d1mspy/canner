@@ -1,7 +1,7 @@
 # Canner
 A lightweight container runtime written in Go, inspired by OCI runtime.
 ## Overview
-Canner - это минималистичная реализация базовых механизмов контейнеризации Linux с поддержкой CLI-взаимодействия
+Canner - это минималистичная реализация базовых механизмов контейнеризации Linux с поддержкой CLI-взаимодействия.
 Проект вдохновлен [OCI runtime](https://github.com/opencontainers/runtime-spec) и утилитой [runC](https://github.com/opencontainers/runc)
 ## Features 
 - Изоляция через `UTS`, `PID`, `IPC`, `NET`, `MNT` namespaces
@@ -26,7 +26,7 @@ cd canner
 go mod tidy
 sudo go build -o /usr/local/bin/canner ./cmd
 ```
-	*примечание: можно использовать любую другую директорию из `$PATH` вместо `/usr/local/bin`*
+*примечание: можно использовать любую другую директорию из `$PATH` вместо `/usr/local/bin`*
 ### 3. Проверка
 Теперь должны стать доступны команды
 ```
@@ -115,7 +115,6 @@ sudo canner delete <id>
 
 ## Notes
 - В директории `examples` находится `config.template.json`. Это конфиг, который автоматически сгенерирует canner, если в бандле нет конфига и контейнер запустили вообще без аргументов
-- Canner создаёт `config.json` только если его нет, можно запускать со своим
 - Директории, которые использует canner: 
 `/run/canner/<id>` - файловая система контейнера (существует только когда контейнер запущен), state.json, логи
 `/sys/fs/cgroup/canner/<id>` - контрольная группа контейнера
